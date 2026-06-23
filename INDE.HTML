@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Play — Apps & Games</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0e0e0e;
+            background-image:
+                radial-gradient(circle at top left, rgba(159, 0, 255, 0.2), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(0, 255, 255, 0.2), transparent 30%);
+            background-attachment: fixed;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            background: linear-gradient(90deg, #ff00ff, #9f00ff, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        h1 { font-size: 1.8rem; }
+        h2 { font-size: 1.6rem; margin-bottom: 25px; }
+        h3 { font-size: 1.1rem; }
+
+        /* HEADER */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 16px 28px;
+            background: rgba(20, 20, 30, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .menu-btn:hover {
+            background: rgba(0,255,255,0.1);
+            color: #00ffff;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+            white-space: nowrap;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .filter-btn {
+            border-radius: 50px;
+            padding: 9px 20px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            background: transparent;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.15);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(90deg, #9f00ff, #ff00ff);
+            border: none;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(159, 0, 255, 0.4);
+        }
+
+        .filter-btn:hover { transform: scale(1.05); }
+
+        #searchInput {
+            width: 240px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            padding: 10px 20px;
+            color: #fff;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 18px rgba(0, 255, 255, 0.5);
+        }
+
+        /* SIDE MENU */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(15, 15, 25, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            padding: 30px 22px;
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .side-menu.open { transform: translateX(0); }
+
+        .side-menu .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .side-menu .menu-header h2 { margin: 0; font-size: 1.3rem; }
+
+        .close-menu {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+            opacity: 0.7;
+            transition: all 0.3s;
+        }
+
+        .close-menu:hover { opacity: 1; color: #ff3366; transform: rotate(90deg); }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .menu-link:hover {
+            background: rgba(0,255,255,0.08);
+            border-color: rgba(0,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .menu-link .icon {
+            font-size: 1.2rem;
+            color: #00ffff;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 999;
+        }
+
+        .menu-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .menu-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.75rem;
+            opacity: 0.5;
+        }
+
+        /* PAGES */
+        .page { display: none; padding: 30px; animation: fadeIn 0.5s ease; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ITEMS GRID */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 22px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .item-card {
+            background: rgba(20, 20, 30, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            transition: all 0.4s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 0 20px 50px rgba(0, 255, 255, 0.15);
+        }
+
+        .item-logo {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            display: block;
+        }
+
+        .item-logo-placeholder {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #9f00ff 0%, #00ffff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .item-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .item-body h3 { margin-bottom: 8px; }
+
+        .item-type {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            width: fit-content;
+        }
+
+        .item-type.game {
+            background: rgba(159, 0, 255, 0.2);
+            color: #d77aff;
+            border: 1px solid rgba(159, 0, 255, 0.4);
+        }
+
+        .item-type.app {
+            background: rgba(0, 255, 255, 0.15);
+            color: #00ffff;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+        }
+
+        .rating {
+            display: flex;
+            gap: 4px;
+            margin: 10px 0 14px;
+            align-items: center;
+        }
+
+        .star {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .star.filled { color: #ffcc00; text-shadow: 0 0 8px rgba(255,204,0,0.6); }
+        .star.clickable:hover { transform: scale(1.2); color: #ffcc00; }
+        .star.disabled { cursor: not-allowed; opacity: 0.6; }
+
+        .rating-info {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            margin-left: 6px;
+        }
+
+        .btn-solid, .btn-outline {
+            border-radius: 50px;
+            padding: 12px 26px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-solid {
+            background: linear-gradient(90deg, #9f00ff, #ff00ff);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(159, 0, 255, 0.4);
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.25);
+        }
+
+        .btn-solid:hover, .btn-outline:hover { transform: scale(1.05); }
+
+        /* FORM PAGES */
+        .form-container {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            min-height: calc(100vh - 100px);
+            align-items: flex-start;
+        }
+
+        .glass-box {
+            background: rgba(20, 20, 30, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+        }
+
+        .form-subtitle {
+            opacity: 0.6;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 14px 18px;
+            color: #fff;
+            margin-bottom: 14px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 200px;
+            font-family: 'Courier New', monospace;
+        }
+
+        select option { background: #14141e; }
+
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.4); }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 18px rgba(0, 255, 255, 0.5);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            color: #00ffff;
+            margin-bottom: 6px;
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .form-label:first-of-type { margin-top: 0; }
+
+        /* PLAY MODAL */
+        .play-modal {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 9999;
+            display: none;
+        }
+
+        .play-modal.open { display: block; }
+
+        .play-modal iframe {
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            display: block;
+        }
+
+        .close-modal {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 51, 102, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #fff;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(255, 51, 102, 0.5);
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg) scale(1.1);
+            background: #ff3366;
+        }
+
+        /* NOTIFICATIONS */
+        .notif-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 340px;
+        }
+
+        .notif {
+            background: rgba(20, 20, 30, 0.92);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 255, 136, 0.5);
+            border-radius: 15px;
+            padding: 14px 18px;
+            color: #fff;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5), 0 0 25px rgba(0,255,136,0.2);
+            animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .notif:hover { transform: translateX(-5px); }
+
+        .notif .notif-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #00ff88;
+            font-size: 0.9rem;
+        }
+
+        .notif .notif-msg {
+            font-size: 0.82rem;
+            opacity: 0.85;
+            line-height: 1.4;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            -webkit-text-fill-color: #fff;
+            color: #fff;
+            background: none;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .app-header { flex-wrap: wrap; padding: 14px 16px; gap: 10px; }
+            .filters { order: 3; width: 100%; justify-content: center; }
+            #searchInput { width: 100%; order: 4; }
+            .items-grid { grid-template-columns: 1fr; padding: 0 5px; }
+            .page { padding: 18px; }
+            .glass-box { padding: 28px 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <button class="menu-btn" id="menuBtn">&#9776;</button>
+        <h1>Nexus Play</h1>
+        <div class="filters">
+            <button class="filter-btn active" data-filter="All">All</button>
+            <button class="filter-btn" data-filter="Game">Games</button>
+            <button class="filter-btn" data-filter="App">Apps</button>
+        </div>
+        <input type="text" id="searchInput" placeholder="Search apps & games...">
+    </header>
+
+    <!-- SIDE MENU -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <aside class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <h2>Menu</h2>
+            <button class="close-menu" id="closeMenu">&times;</button>
+        </div>
+        <a class="menu-link" data-page="main"><span class="icon">◈</span> Home</a>
+        <a class="menu-link" data-page="profile"><span class="icon">◉</span> User Profile</a>
+        <a class="menu-link" data-page="upload"><span class="icon">▲</span> Upload App/Game</a>
+        <div class="menu-footer">
+            Nexus Play v1.0<br>Pure HTML • CSS • JS
+        </div>
+    </aside>
+
+    <!-- MAIN VIEW -->
+    <div id="mainView" class="page active">
+        <div id="itemsGrid" class="items-grid">
+            <div class="empty-state"><h3>Loading...</h3></div>
+        </div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="profileView" class="page">
+        <div class="form-container">
+            <div class="glass-box">
+                <h2>User Profile</h2>
+                <p class="form-subtitle">Your information is stored locally and used when submitting apps.</p>
+                <form id="profileForm">
+                    <label class="form-label" for="profileName">Name</label>
+                    <input type="text" id="profileName" placeholder="Your Name" required>
+                    <label class="form-label" for="profileEmail">Email</label>
+                    <input type="email" id="profileEmail" placeholder="you@example.com" required>
+                    <button type="submit" class="btn-solid">Save Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPLOAD VIEW -->
+    <div id="uploadView" class="page">
+        <div class="form-container">
+            <div class="glass-box">
+                <h2>Submit for Review</h2>
+                <p class="form-subtitle">Share your creation. Our admin team will review and publish it.</p>
+                <form id="uploadForm">
+                    <label class="form-label" for="htmlCode">HTML Code</label>
+                    <textarea id="htmlCode" placeholder="<!DOCTYPE html>...&#10;Paste your full HTML code here" required></textarea>
+                    <label class="form-label" for="uploadTitle">Title</label>
+                    <input type="text" id="uploadTitle" placeholder="My Awesome Game" required>
+                    <label class="form-label" for="uploadLogo">Logo URL</label>
+                    <input type="text" id="uploadLogo" placeholder="https://example.com/logo.png">
+                    <label class="form-label" for="uploadType">Type</label>
+                    <select id="uploadType">
+                        <option value="Game">Game</option>
+                        <option value="App">App</option>
+                    </select>
+                    <button type="submit" class="btn-solid">Submit for Review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAY MODAL -->
+    <div class="play-modal" id="playModal">
+        <button class="close-modal" id="closeModal">✕</button>
+        <iframe id="playIframe" allow="autoplay; fullscreen; gamepad"></iframe>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="notif-container" id="notifContainer"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+    <script>
+        // --- IMPORTANT: 📌 PASTE YOUR FIREBASE 📌 CONFIGURATION HERE ---
+        const firebaseConfig = {
+  apiKey: "AIzaSyAIFAM7lR9d_rXdhgVJHmTto4rSNbBzRh8",
+  authDomain: "studio-3621566039-df5cb.firebaseapp.com",
+  databaseURL: "https://studio-3621566039-df5cb-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "studio-3621566039-df5cb",
+  storageBucket: "studio-3621566039-df5cb.firebasestorage.app",
+  messagingSenderId: "902702058716",
+  appId: "1:902702058716:web:72340c12a3d9880e32f819"
+};
+
+        // --- END OF FIREBASE CONFIGURATION ---
+
+        // Initialize Firebase (default instance — no auth needed for users)
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // State
+        let allItems = [];
+        let currentFilter = 'All';
+        let currentSearch = '';
+
+        // DOM refs
+        const menuBtn = document.getElementById('menuBtn');
+        const sideMenu = document.getElementById('sideMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const closeMenuBtn = document.getElementById('closeMenu');
+        const itemsGrid = document.getElementById('itemsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const playModal = document.getElementById('playModal');
+        const playIframe = document.getElementById('playIframe');
+        const closeModalBtn = document.getElementById('closeModal');
+
+        // --- SIDE MENU ---
+        menuBtn.addEventListener('click', () => {
+            sideMenu.classList.add('open');
+            menuOverlay.classList.add('show');
+        });
+
+        function closeMenu() {
+            sideMenu.classList.remove('open');
+            menuOverlay.classList.remove('show');
+        }
+
+        closeMenuBtn.addEventListener('click', closeMenu);
+        menuOverlay.addEventListener('click', closeMenu);
+
+        // --- PAGE NAVIGATION ---
+        document.querySelectorAll('.menu-link').forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const page = link.dataset.page;
+                navigateTo(page);
+                closeMenu();
+            });
+        });
+
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(page + 'View');
+            if (target) target.classList.add('active');
+
+            if (page === 'profile') loadProfile();
+            if (page === 'upload') {
+                const profile = getProfile();
+                if (!profile.name || !profile.email) {
+                    alert('Please set up your profile first before submitting an app.');
+                    navigateTo('profile');
+                    return;
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- PROFILE ---
+        function getProfile() {
+            try {
+                return JSON.parse(localStorage.getItem('nexusProfile') || '{}');
+            } catch { return {}; }
+        }
+
+        function loadProfile() {
+            const p = getProfile();
+            document.getElementById('profileName').value = p.name || '';
+            document.getElementById('profileEmail').value = p.email || '';
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const name = document.getElementById('profileName').value.trim();
+            const email = document.getElementById('profileEmail').value.trim();
+            localStorage.setItem('nexusProfile', JSON.stringify({ name, email }));
+            alert('Profile saved!');
+            setupNotifications(); // Re-setup with new email
+            navigateTo('main');
+        });
+
+        // --- UPLOAD ---
+        document.getElementById('uploadForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const profile = getProfile();
+            if (!profile.name || !profile.email) {
+                alert('Please set up your profile first.');
+                navigateTo('profile');
+                return;
+            }
+
+            const submission = {
+                html: document.getElementById('htmlCode').value,
+                title: document.getElementById('uploadTitle').value.trim(),
+                logo: document.getElementById('uploadLogo').value.trim(),
+                type: document.getElementById('uploadType').value,
+                submitterName: profile.name,
+                submitterEmail: profile.email,
+                submitterUid: 'local-' + btoa(profile.email).slice(0, 12),
+                submittedAt: Date.now()
+            };
+
+            db.ref('pendingSubmissions').push(submission)
+                .then(() => {
+                    alert('Submission sent for review! You will be notified once approved.');
+                    document.getElementById('uploadForm').reset();
+                    navigateTo('main');
+                })
+                .catch(err => alert('Error submitting: ' + err.message));
+        });
+
+        // --- FILTERS ---
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderItems();
+            });
+        });
+
+        // --- SEARCH ---
+        searchInput.addEventListener('input', e => {
+            currentSearch = e.target.value.toLowerCase().trim();
+            renderItems();
+        });
+
+        // --- LOAD ITEMS ---
+        db.ref('items').on('value', snap => {
+            const data = snap.val() || {};
+            allItems = Object.entries(data).map(([key, val]) => ({ key, ...val }));
+            renderItems();
+        });
+
+        function renderItems() {
+            if (allItems.length === 0) {
+                itemsGrid.innerHTML = '<div class="empty-state"><h3>No items yet</h3><p>Be the first to upload an app or game!</p></div>';
+                return;
+            }
+
+            let filtered = allItems;
+            if (currentFilter !== 'All') {
+                filtered = filtered.filter(i => (i.type || 'Game') === currentFilter);
+            }
+            if (currentSearch) {
+                filtered = filtered.filter(i =>
+                    (i.title || '').toLowerCase().includes(currentSearch)
+                );
+            }
+
+            if (filtered.length === 0) {
+                itemsGrid.innerHTML = '<div class="empty-state"><h3>No matches</h3><p>Try different filters or search terms.</p></div>';
+                return;
+            }
+
+            const ratedItems = JSON.parse(localStorage.getItem('ratedItems') || '{}');
+            itemsGrid.innerHTML = filtered.map(item => {
+                const logoHtml = item.logo
+                    ? `<img class="item-logo" src="${escapeAttr(item.logo)}" onerror="this.outerHTML='<div class=\\'item-logo-placeholder\\'>${escapeHtml((item.title||'?')[0].toUpperCase())}</div>'" alt="logo">`
+                    : `<div class="item-logo-placeholder">${escapeHtml((item.title || 'N')[0].toUpperCase())}</div>`;
+
+                const ratingTotal = item.ratingTotal || 0;
+                const ratingCount = item.ratingCount || 0;
+                const avg = ratingCount > 0 ? ratingTotal / ratingCount : 0;
+                const hasRated = !!ratedItems[item.key];
+
+                let stars = '';
+                for (let i = 1; i <= 5; i++) {
+                    const filled = i <= Math.round(avg) ? 'filled' : '';
+                    const cls = hasRated ? 'star disabled ' + filled : 'star clickable ' + filled;
+                    stars += `<span class="${cls}" data-rate="${i}" data-key="${item.key}">★</span>`;
+                }
+
+                return `
+                    <div class="item-card">
+                        ${logoHtml}
+                        <div class="item-body">
+                            <h3>${escapeHtml(item.title || 'Untitled')}</h3>
+                            <span class="item-type ${(item.type || 'Game').toLowerCase()}">${escapeHtml(item.type || 'Game')}</span>
+                            <div class="rating">
+                                ${stars}
+                                <span class="rating-info">${ratingCount > 0 ? avg.toFixed(1) + ' (' + ratingCount + ')' : 'No ratings'}</span>
+                            </div>
+                            <button class="btn-solid" data-play="${item.key}">Play Now</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- STAR RATING (event delegation) ---
+        itemsGrid.addEventListener('click', e => {
+            const star = e.target.closest('.star.clickable');
+            if (star) {
+                e.stopPropagation();
+                rateItem(star.dataset.key, parseInt(star.dataset.rate));
+                return;
+            }
+            const playBtn = e.target.closest('button[data-play]');
+            if (playBtn) {
+                openPlayModal(playBtn.dataset.play);
+            }
+        });
+
+        function rateItem(key, rating) {
+            const ratedItems = JSON.parse(localStorage.getItem('ratedItems') || '{}');
+            if (ratedItems[key]) return; // Prevent re-rating
+
+            ratedItems[key] = rating;
+            localStorage.setItem('ratedItems', JSON.stringify(ratedItems));
+
+            db.ref('items/' + key).transaction(item => {
+                if (!item) return item;
+                item.ratingTotal = (item.ratingTotal || 0) + rating;
+                item.ratingCount = (item.ratingCount || 0) + 1;
+                return item;
+            });
+        }
+
+        // --- PLAY MODAL ---
+        function openPlayModal(key) {
+            const item = allItems.find(i => i.key === key);
+            if (!item) return;
+
+            const baseStyle = '<style>html, body { margin: 0; padding: 0; height: 100vh; width: 100vw; overflow: hidden; } * { box-sizing: border-box; }</style>';
+            playIframe.srcdoc = baseStyle + (item.html || '');
+            playModal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePlayModal() {
+            playModal.classList.remove('open');
+            playIframe.srcdoc = '';
+            document.body.style.overflow = '';
+        }
+
+        closeModalBtn.addEventListener('click', closePlayModal);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && playModal.classList.contains('open')) closePlayModal();
+        });
+
+        // --- NOTIFICATIONS ---
+        let notifListener = null;
+
+        function setupNotifications() {
+            const profile = getProfile();
+            if (!profile.email) return;
+
+            // Detach previous listener if exists
+            if (notifListener) notifListener.off();
+
+            const sanitized = profile.email.replace(/[.#$[\]]/g, "_");
+            const lastSeen = parseInt(localStorage.getItem('lastNotifSeen') || '0');
+            const ref = db.ref('notifications/' + sanitized);
+
+            ref.on('child_added', snap => {
+                const notif = snap.val();
+                if (notif && notif.timestamp > lastSeen) {
+                    showNotification(notif.title || 'Notification', notif.message || '');
+                    localStorage.setItem('lastNotifSeen', notif.timestamp);
+                }
+            });
+
+            notifListener = ref;
+        }
+
+        function showNotification(title, message) {
+            const container = document.getElementById('notifContainer');
+            const notif = document.createElement('div');
+            notif.className = 'notif';
+            notif.innerHTML = `
+                <div class="notif-title">${escapeHtml(title)}</div>
+                <div class="notif-msg">${escapeHtml(message)}</div>
+            `;
+            notif.addEventListener('click', () => notif.remove());
+            container.appendChild(notif);
+            setTimeout(() => {
+                if (notif.parentNode) notif.remove();
+            }, 8000);
+        }
+
+        // Initialize notifications on load
+        setupNotifications();
+
+        // --- UTILITY ---
+        function escapeHtml(str) {
+            if (str == null) return '';
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>
